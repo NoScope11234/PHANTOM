@@ -1,0 +1,20 @@
+name: build
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  setup:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: microsoft/setup-msbuild@v2
+      - run: |
+          Expand-Archive PHANTOM_10.zip -DestinationPath src
+          cd src
+          ./build.ps1
+      - run: gh release create "v10.0.${{ github.run_number }}" src/dist/PHANTOM-Setup.exe --title PHANTOM --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
